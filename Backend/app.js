@@ -3,6 +3,11 @@ require("dotenv").config();
 // express
 const express = require("express");
 const app = express();
+
+//Step 0 
+const http = require("http");
+const realServer = http.createServer(app);
+
 const morgan = require("morgan");
 // middleware json
 app.use(express.json());
@@ -26,6 +31,17 @@ const userAuthRoutes = require("./routes/authUser.route");
 app.use("/api/dashboard", adminRoutes);
 app.use("/api/dashboard/users", userRoutes);
 app.use("/api/users", userAuthRoutes);
+
+//Create Socket Server
+const {Server} = require("socket.io");
+const io = new Server (realServer, {
+  cors: {
+    origin: "*",
+    methods: ["GET", "POST"]
+  }
+});
+
+require("./sockets/chat.socket")(io);
 
 // Port
 const port = process.env.PORT || 3000;
